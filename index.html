@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AutoCare — Car Service Center</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet"/>
+</head>
+<body>
+
+  <!-- Full-page loading overlay -->
+  <div id="loadingOverlay">
+    <div class="spinner-ring"></div>
+    <p class="spinner-text" id="spinnerText">Please wait…</p>
+  </div>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo">
+        <i class="fas fa-car"></i>
+        <span>AutoCare</span>
+      </div>
+      <p class="tagline">Professional Car Service Center</p>
+    </div>
+  </header>
+
+  <!-- Step Progress Bar -->
+  <div class="progress-wrapper">
+    <div class="progress-bar" id="progressBar">
+      <div class="step active" data-step="1">
+        <div class="step-icon"><i class="fas fa-user"></i></div>
+        <span>Register</span>
+      </div>
+      <div class="step-line"></div>
+      <div class="step" data-step="2">
+        <div class="step-icon"><i class="fas fa-wrench"></i></div>
+        <span>Services</span>
+      </div>
+      <div class="step-line"></div>
+      <div class="step" data-step="3">
+        <div class="step-icon"><i class="fas fa-cogs"></i></div>
+        <span>Parts</span>
+      </div>
+      <div class="step-line"></div>
+      <div class="step" data-step="4">
+        <div class="step-icon"><i class="fas fa-shower"></i></div>
+        <span>Wash</span>
+      </div>
+      <div class="step-line"></div>
+      <div class="step" data-step="5">
+        <div class="step-icon"><i class="fas fa-receipt"></i></div>
+        <span>Bill</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="main">
+
+    <!-- Step 1: Registration -->
+    <section class="card section active" id="section-1">
+      <div class="card-header">
+        <div class="card-icon blue"><i class="fas fa-user-plus"></i></div>
+        <div>
+          <h2>Vehicle Registration</h2>
+          <p>Enter customer and vehicle details to get started</p>
+        </div>
+      </div>
+
+      <!-- Inline alert (shown on API error) -->
+      <div class="alert alert-error hidden" id="regAlert">
+        <i class="fas fa-exclamation-circle"></i>
+        <span id="regAlertMsg"></span>
+      </div>
+
+      <form id="registerForm" class="form" novalidate>
+        <div class="form-group">
+          <label><i class="fas fa-user"></i> Customer Name</label>
+          <input type="text" id="custName" placeholder="e.g. Rahul Sharma"
+                 autocomplete="name" maxlength="60" />
+          <span class="field-error hidden" id="err-custName"></span>
+        </div>
+        <div class="form-group">
+          <label><i class="fas fa-hashtag"></i> Vehicle Number</label>
+          <input type="text" id="vehicleNumber" placeholder="e.g. MH12AB1234"
+                 autocomplete="off" maxlength="15" style="text-transform:uppercase" />
+          <span class="field-error hidden" id="err-vehicleNumber"></span>
+        </div>
+        <div class="form-group">
+          <label><i class="fas fa-car"></i> Brand</label>
+          <input type="text" id="brand" placeholder="e.g. Maruti, Honda, Hyundai"
+                 maxlength="40" />
+          <span class="field-error hidden" id="err-brand"></span>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full" id="regBtn">
+          <i class="fas fa-arrow-right"></i> Register Vehicle
+        </button>
+      </form>
+
+      <div class="toast toast-success hidden" id="regSuccess">
+        <i class="fas fa-check-circle"></i>
+        <span id="regSuccessMsg"></span>
+      </div>
+    </section>
+
+    <!-- Step 2: Services -->
+    <section class="card section hidden" id="section-2">
+      <div class="card-header">
+        <div class="card-icon green"><i class="fas fa-wrench"></i></div>
+        <div>
+          <h2>Select Services</h2>
+          <p>Choose one or more services for this vehicle</p>
+        </div>
+      </div>
+
+      <div class="service-grid" id="serviceGrid">
+        <!-- Populated by JS -->
+      </div>
+
+      <div class="selected-list" id="selectedServices">
+        <h4><i class="fas fa-check-square"></i> Selected Services</h4>
+        <ul id="serviceList"><li class="empty-msg">No services selected yet.</li></ul>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-outline" onclick="goToStep(1)"><i class="fas fa-arrow-left"></i> Back</button>
+        <button class="btn btn-primary" onclick="goToStep(3)">Next: Parts <i class="fas fa-arrow-right"></i></button>
+      </div>
+    </section>
+
+    <!-- Step 3: Spare Parts -->
+    <section class="card section hidden" id="section-3">
+      <div class="card-header">
+        <div class="card-icon orange"><i class="fas fa-cogs"></i></div>
+        <div>
+          <h2>Add Spare Parts</h2>
+          <p>Add any replacement parts with their prices</p>
+        </div>
+      </div>
+
+      <form id="partForm" class="form" novalidate>
+        <div class="form-row">
+          <div class="form-group">
+            <label><i class="fas fa-box"></i> Part Name</label>
+            <input type="text" id="partName" placeholder="e.g. Air Filter" maxlength="60" />
+            <span class="field-error hidden" id="err-partName"></span>
+          </div>
+          <div class="form-group">
+            <label><i class="fas fa-indian-rupee-sign"></i> Price (₹)</label>
+            <input type="number" id="partPrice" placeholder="e.g. 350" min="1" step="1" />
+            <span class="field-error hidden" id="err-partPrice"></span>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-secondary" id="addPartBtn">
+          <i class="fas fa-plus"></i> Add Part
+        </button>
+      </form>
+
+      <div class="selected-list" id="selectedParts">
+        <h4><i class="fas fa-list"></i> Added Parts</h4>
+        <ul id="partList"><li class="empty-msg">No parts added yet.</li></ul>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-outline" onclick="goToStep(2)"><i class="fas fa-arrow-left"></i> Back</button>
+        <button class="btn btn-primary" onclick="goToStep(4)">Next: Wash <i class="fas fa-arrow-right"></i></button>
+      </div>
+    </section>
+
+    <!-- Step 4: Washing -->
+    <section class="card section hidden" id="section-4">
+      <div class="card-header">
+        <div class="card-icon teal"><i class="fas fa-shower"></i></div>
+        <div>
+          <h2>Washing Options</h2>
+          <p>Select the type of wash required</p>
+        </div>
+      </div>
+
+      <div class="wash-grid">
+        <div class="wash-card" id="wash-interior" onclick="addWash('interior')">
+          <div class="wash-icon"><i class="fas fa-couch"></i></div>
+          <h3>Interior Wash</h3>
+          <p>Vacuum & deep clean inside</p>
+          <span class="price-tag">₹500</span>
+        </div>
+        <div class="wash-card" id="wash-exterior" onclick="addWash('exterior')">
+          <div class="wash-icon"><i class="fas fa-car-side"></i></div>
+          <h3>Exterior Wash</h3>
+          <p>Full body foam & rinse</p>
+          <span class="price-tag">₹300</span>
+        </div>
+        <div class="wash-card" id="wash-engine" onclick="addWash('engine')">
+          <div class="wash-icon"><i class="fas fa-engine"></i></div>
+          <h3>Engine Wash</h3>
+          <p>Degrease & clean engine bay</p>
+          <span class="price-tag">₹700</span>
+        </div>
+      </div>
+
+      <div class="selected-list">
+        <h4><i class="fas fa-list"></i> Added Washes</h4>
+        <ul id="washList"><li class="empty-msg">No wash selected yet.</li></ul>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-outline" onclick="goToStep(3)"><i class="fas fa-arrow-left"></i> Back</button>
+        <button class="btn btn-primary" onclick="loadBill()">View Bill <i class="fas fa-receipt"></i></button>
+      </div>
+    </section>
+
+    <!-- Step 5: Bill -->
+    <section class="card section hidden" id="section-5">
+      <div class="card-header">
+        <div class="card-icon purple"><i class="fas fa-receipt"></i></div>
+        <div>
+          <h2>Final Bill</h2>
+          <p>Complete itemized bill for this visit</p>
+        </div>
+      </div>
+
+      <!-- Vehicle info strip -->
+      <div class="bill-meta" id="billMeta"></div>
+
+      <!-- Category subtotal summary -->
+      <div class="bill-summary" id="billSummary"></div>
+
+      <!-- Itemized table -->
+      <div class="bill-table-wrapper">
+        <table class="bill-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Item</th>
+              <th>Category</th>
+              <th>Amount</th>
+            </tr>
+          </thead>
+          <tbody id="billBody"></tbody>
+          <tfoot>
+            <tr class="total-row">
+              <td colspan="3"><strong>Grand Total</strong></td>
+              <td id="billTotal" class="total-amount"></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <!-- Bill footer: date + vehicle ID -->
+      <div class="bill-footer" id="billFooter"></div>
+
+      <div class="bill-actions">
+        <button class="btn btn-outline" onclick="goToStep(4)"><i class="fas fa-arrow-left"></i> Back</button>
+        <button class="btn btn-success" onclick="printBill()"><i class="fas fa-print"></i> Print Bill</button>
+        <button class="btn btn-primary" onclick="startNew()"><i class="fas fa-plus"></i> New Vehicle</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Toast Notification -->
+  <div class="global-toast hidden" id="globalToast">
+    <i class="fas fa-info-circle" id="toastIcon"></i>
+    <span id="toastMsg"></span>
+  </div>
+
+  <footer class="footer">
+    <p><strong>AutoCare</strong> Service Center &copy; 2026 &nbsp;&mdash;&nbsp; All rights reserved</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
